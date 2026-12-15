@@ -1,0 +1,20 @@
+--creating a table with constraints
+
+CREATE TABLE projects (
+project_id INT PRIMARY KEY,
+project_name VARCHAR(50) NOT NULL,
+budget DECIMAL(10,2) CHECK (budget > 0),
+start_date DATE,
+dept_id INT NOT NULL,
+FOREIGN KEY (dept_id) REFERENCES departments (dept_id)
+);
+
+ALTER TABLE projects ADD COLUMN status VARCHAR(50) DEFAULT 'ACTIVE';
+
+ALTER TABLE projects DROP CHECK projects_chk_1;
+ALTER TABLE projects RENAME COLUMN budget TO project_budget;
+ALTER TABLE projects ADD CONSTRAINT chk_budget CHECK (project_budget > 0); --since budget has a constraint MySQL throws error. So to avoid that you remove check, rename and then add check constraint
+
+ALTER TABLE projects ADD CONSTRAINT uq_project_name UNIQUE (project_name);
+
+
