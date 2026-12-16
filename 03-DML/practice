@@ -1,0 +1,13 @@
+INSERT INTO employees VALUES (109,'Ishaan','Bose',4,106,66000,CURDATE(),'Mumbai');  --CURDATE()/NOW() for today's date
+
+UPDATE employees SET salary = salary * 1.07 WHERE hire_date < '2020-01-01'; 
+
+UPDATE employees SET dept_id = 2 WHERE city = 'Delhi';
+
+DELETE FROM orders WHERE status = 'PENDING' AND order_date < '2020-01-01';
+
+CREATE TABLE emp_backup LIKE employees;  --copies the entire structure, key and constraints
+INSERT INTO emp_backup SELECT * FROM employees WHERE dept_id = 3;
+
+INSERT INTO departments VALUES (6,'Marketing','Mumbai') 
+ON DUPLICATE KEY UPDATE location = VALUES(location);   --upsert INSERT + UPDATE in the same line
