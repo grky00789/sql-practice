@@ -1,0 +1,45 @@
+1.	Each employee with department name and department location.
+2.	All departments including those with no employees.
+3.	Employees with no department.
+4.	Each employee with their manager's full name (Amit shows 'No Manager').
+5.	Customers who have never placed an order.
+6.	Per customer: name, order count, total amount (include customers with 0).
+7.	Per department: headcount including departments with 0.
+8.	Pairs of employees working in the same city (no duplicates, no self-pairs).
+9.	For each customer, the city of the customer and the number of CANCELLED orders.
+10.	Explain why WHERE o.status='DELIVERED' after a LEFT JOIN drops customers with no orders.
+
+
+
+
+
+4.
+SELECT CONCAT(e.first_name," ",e.last_name) AS emp_name, IFNULL(CONCAT(m.first_name," ",m.last_name),"No Manager") AS manager_name 
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.emp_id;
+
+SELECT c.*, o.order_id FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL;
+
+SELECT c.name, COUNT(o.order_id), IFNULL(SUM(o.amount),0) AS total_amount
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.name;
+
+SELECT d.dept_id, d.dept_name, COUNT(e.emp_id) AS headcount
+FROM departments d
+LEFT JOIN employees e ON d.dept_id = e.dept_id
+GROUP BY d.dept_id, d.dept_name;
+
+SELECT DISTINCT 
+CONCAT(e.first_name, "-", m.first_name) AS emp_pair  
+FROM employees e 
+LEFT JOIN employees m ON e.city = m.city 
+WHERE e.first_name <> m.first_name AND e.emp_id < m.emp_id;
+
+SELECT c.name, c.city, COUNT(o.order_id) AS cancelled_orders 
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id AND 
+o.status = 'CANCELLED'
+GROUP BY c.customer_id;
