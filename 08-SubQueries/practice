@@ -1,0 +1,12 @@
+SELECT first_name, last_name, salary FROM employees
+WHERE salary > (SELECT salary FROM employees 
+WHERE first_name = 'Priya' AND last_name = 'Das');
+
+SELECT d.dept_id, d.dept_name FROM departments d
+WHERE EXISTS (SELECT 1 FROM employees e 
+WHERE e.dept_id = d.dept_id AND e.salary > 80000);
+
+SELECT e.first_name, e.last_name, e.dept_id, e.salary
+FROM employees e 
+WHERE e.salary = (SELECT MAX(salary) FROM employees k 
+WHERE k.dept_id = e.dept_id);
