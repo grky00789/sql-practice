@@ -1,0 +1,27 @@
+1.	A combined list of all cities from employees and customers, no repeats.
+2.	Cities that have both an employee and a customer.
+3.	Cities that have employees but no customers.
+4.	One list of people (employees and customers) with a type column, sorted by name.
+5.	Difference between UNION and UNION ALL in row count for question 1's data.
+
+
+
+SELECT city FROM employees
+UNION 
+SELECT city FROM customers;
+
+SELECT city FROM employees INTERSECT SELECT city FROM customers;
+
+SELECT city FROM employees EXCEPT SELECT city FROM customers;
+
+SELECT 'Employee' AS type, first_name AS name FROM employees
+UNION ALL
+SELECT 'Customer', name FROM customers
+ORDER BY name;
+
+SELECT city FROM employees
+UNION 
+SELECT city FROM customers;
+SELECT city FROM employees
+UNION ALL 
+SELECT city FROM customers;
