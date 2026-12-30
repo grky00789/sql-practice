@@ -1,3 +1,15 @@
+1.	Employees earning more than Priya Das.
+2.	Departments that have at least one employee earning above 80000.
+3.	Employees who earn the highest salary in their department.
+4.	Customers whose total delivered amount is above the average customer total.
+5.	The 3rd highest distinct salary without using LIMIT.
+6.	Orders whose amount is above the average amount of orders of the same status.
+7.	Departments with no employees, using NOT EXISTS.
+8.	Employees hired earlier than their own manager.
+9.	Using a derived table, show departments whose headcount is above the average headcount.
+10.	Why can NOT IN (SELECT manager_id FROM employees) return nothing here?
+
+
 SELECT first_name, last_name, salary FROM employees
 WHERE salary > (SELECT salary FROM employees 
 WHERE first_name = 'Priya' AND last_name = 'Das');
@@ -10,3 +22,33 @@ SELECT e.first_name, e.last_name, e.dept_id, e.salary
 FROM employees e 
 WHERE e.salary = (SELECT MAX(salary) FROM employees k 
 WHERE k.dept_id = e.dept_id);
+
+SELECT o.customer_id, SUM(o.amount) AS total_delivered_amount
+FROM orders o 
+WHERE o.status = 'Delivered' 
+GROUP BY o.customer_id
+HAVING SUM(o.amount) > 
+(SELECT AVG(x) FROM (SELECT SUM(amount) AS x FROM orders WHERE status = 'Delivered' GROUP BY customer_id) m);
+
+SELECT MAX(salary) FROM employees 
+WHERE salary < (SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees));
+
+SELECT o.order_id, o.amount FROM orders o 
+WHERE o.amount > 
+(SELECT AVG(amount) FROM orders k WHERE o.status = k.status);
+
+SELECT d.dept_id, d.dept_name FROM departments d
+WHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.dept_id = d.dept_id);
+
+SELECT e.emp_id, e.hire_date FROM employees e 
+WHERE e.hire_date < (SELECT m.hire_date FROM employees m 
+WHERE m.emp_id = e.manager_id);
+
+SELECT e.dept_id, COUNT(e.dept_id)
+FROM employees e
+GROUP BY e.dept_id
+HAVING COUNT(e.dept_id) >
+(SELECT AVG(cnt) AS avg_cnt FROM (SELECT d.dept_id, 
+COUNT(d.dept_id) AS cnt FROM employees d
+WHERE d.dept_id IS NOT NULL
+GROUP BY d.dept_id) k);
